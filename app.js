@@ -1,16 +1,8 @@
 const readline = require('readline');
 
-console.log("Welcome to our application!");
-console.log("Press left arrow, down arrow, right arrow or 's' for character and press 'q' to quit.");
-
-readline.emitKeypressEvents(process.stdin);
-if (process.stdin.isTTY) {
-    process.stdin.setRawMode(true);
-}
-
-
 const pegs = ['left', 'middle', 'right'];
 const DISK_CHAR = '#';
+const DEFAULT_TABLE_SIZE = 4;
 
 class Table {
     fromPeg;
@@ -93,16 +85,14 @@ class Table {
         if (this.isGameOver()) {
             console.log("Game Over! All disks moved to the right peg.");
             const fraction = `${this.validMoves}/${this.totalMoves || 0}`;
-            console.log(`Valid moves: ${this.validMoves}`);
-            console.log(`Total moves: ${this.totalMoves}`);
-            console.log(`Ratio (valid/total): ${fraction}`);
+            console.log(`Moves (valid/total): ${fraction}`);
             return;
         }
 
         if (this.nextSelection === 'from') {
-            console.log('Select FROM peg using left, down or right arrow:');
+            console.log('Select FROM peg using left, down or right arrow');
         } else {
-            console.log('Select TO peg using left, down or right arrow:');
+            console.log('Select TO peg using left, down or right arrow');
         }
     }
 
@@ -146,8 +136,6 @@ class Table {
 
 };
 
-const DEFAULT_TABLE_SIZE = 3;
-
 const parseTableSize = (arg) => {
     if (arg === undefined) {
         return DEFAULT_TABLE_SIZE;
@@ -166,9 +154,15 @@ const parseTableSize = (arg) => {
 const tableSize = parseTableSize(process.argv[2]);
 const table = new Table(tableSize);
 console.log(`Starting with ${tableSize} disk${tableSize === 1 ? '' : 's'}.`);
+
+console.log("Welcome to Towers of Hanoi!");
+
 table.display();
 
-
+readline.emitKeypressEvents(process.stdin);
+if (process.stdin.isTTY) {
+    process.stdin.setRawMode(true);
+}
 
 process.stdin.on('keypress', (str, key) => {
     // exit on Ctrl+C as well
@@ -210,7 +204,7 @@ process.stdin.on('keypress', (str, key) => {
     }
 
     table.display();
-    if (table.isGameOver()) {    
+    if (table.isGameOver()) {
         process.exit(0);
     }
 });
