@@ -113,7 +113,26 @@ class Table {
 
 };
 
-const table = new Table(3);
+const DEFAULT_TABLE_SIZE = 3;
+
+const parseTableSize = (arg) => {
+    if (arg === undefined) {
+        return DEFAULT_TABLE_SIZE;
+    }
+
+    const parsed = Number.parseInt(arg, 10);
+
+    if (Number.isNaN(parsed) || parsed < 1) {
+        console.error("Invalid table size. Please provide a positive integer, e.g. `node app.js 4`.");
+        process.exit(1);
+    }
+
+    return parsed;
+};
+
+const tableSize = parseTableSize(process.argv[2]);
+const table = new Table(tableSize);
+console.log(`Starting with ${tableSize} disk${tableSize === 1 ? '' : 's'}.`);
 table.display();
 
 
