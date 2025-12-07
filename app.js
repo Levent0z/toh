@@ -10,6 +10,7 @@ if (process.stdin.isTTY) {
 
 
 const pegs = ['left', 'middle', 'right'];
+const DISK_CHAR = '#';
 
 class Table {
     fromPeg;
@@ -48,30 +49,48 @@ class Table {
 
     display() {
         console.clear();
+        const maxDiskWidth = this.size * 2; // disks are doubled in width visually
+        const columnWidth = maxDiskWidth + 2; // base is two chars wider than the largest disk
+        const padCentered = (content) => {
+            const totalPadding = columnWidth - content.length;
+            const leftPadding = Math.floor(totalPadding / 2);
+            const rightPadding = totalPadding - leftPadding;
+            return `${' '.repeat(leftPadding)}${content}${' '.repeat(rightPadding)}`;
+        };
+        const renderDisk = (disk) => {
+            if (disk === undefined) {
+                return padCentered('|');
+            }
+            return padCentered(DISK_CHAR.repeat(disk * 2));
+        };
+
         const maxHeight = Math.max(this.left.length, this.middle.length, this.right.length, this.size);
         for (let i = maxHeight - 1; i >= 0; i--) {
-            const leftDisk = this.left[i] !== undefined ? this.left[i] : '|';
-            const middleDisk = this.middle[i] !== undefined ? this.middle[i] : '|';
-            const rightDisk = this.right[i] !== undefined ? this.right[i] : '|';
-            console.log(` ${leftDisk} \t ${middleDisk} \t ${rightDisk} `);
+            const leftDisk = renderDisk(this.left[i]);
+            const middleDisk = renderDisk(this.middle[i]);
+            const rightDisk = renderDisk(this.right[i]);
+            console.log(`${leftDisk} ${middleDisk} ${rightDisk}`);
         }
-        console.log('---\t---\t---');
-        console.log(' L \t M \t R ');
-        switch (this.fromPeg) {
-            case 'left':
-                console.log(' ^ ');
-                break;
-            case 'middle':
-                console.log(' \t ^ ');
-                break;
-            case 'right':
-            console.log(' \t \t ^ ');
-                break;
-            default:
-                break;
-        }
+        const base = '-'.repeat(columnWidth);
+        console.log(`${base} ${base} ${base}`);
 
-        if (table.isGameOver()) {
+        const labels = ['L', 'M', 'R'].map(padCentered);
+        console.log(`${labels[0]} ${labels[1]} ${labels[2]}`);
+
+        const emptyColumn = ' '.repeat(columnWidth);
+        let leftArrow = emptyColumn;
+        let middleArrow = emptyColumn;
+        let rightArrow = emptyColumn;
+        if (this.fromPeg === 'left') {
+            leftArrow = padCentered('^');
+        } else if (this.fromPeg === 'middle') {
+            middleArrow = padCentered('^');
+        } else if (this.fromPeg === 'right') {
+            rightArrow = padCentered('^');
+        }
+        console.log(`${leftArrow} ${middleArrow} ${rightArrow}`);
+
+        if (this.isGameOver()) {
             console.log("Game Over! All disks moved to the right peg.");
             const fraction = `${this.validMoves}/${this.totalMoves || 0}`;
             console.log(`Valid moves: ${this.validMoves}`);
@@ -80,7 +99,7 @@ class Table {
             return;
         }
 
-        if (table.nextSelection === 'from') {
+        if (this.nextSelection === 'from') {
             console.log('Select FROM peg using left, down or right arrow:');
         } else {
             console.log('Select TO peg using left, down or right arrow:');
