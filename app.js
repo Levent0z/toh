@@ -1,0 +1,164 @@
+const readline = require('readline');
+
+console.log("Welcome to our application!");
+console.log("Press left arrow, down arrow, right arrow or 's' for character and press 'q' to quit.");
+
+readline.emitKeypressEvents(process.stdin);
+if (process.stdin.isTTY) {
+    process.stdin.setRawMode(true);
+}
+
+
+const pegs = ['left', 'middle', 'right'];
+
+class Table {
+    fromPeg;
+    toPeg;
+    left;
+    middle;
+    right;
+    size;   // number of disks
+
+    constructor(size) {
+        this.size = size;
+        this.init();
+    }
+    init() {
+        this.fromPeg = 'left';
+        this.toPeg = null;
+        this.left = Array.from({ length: this.size }, (_, i) => this.size - i);
+        this.middle = [];
+        this.right = [];
+    }
+
+    move() {
+        const disk = this[this.fromPeg].pop();
+        this[this.toPeg].push(disk);
+        this.fromPeg = null;
+        this.toPeg = null;
+    }
+
+    isGameOver() {
+        return this.right.length === this.size;
+    }
+
+    display() {
+        console.clear();
+        const maxHeight = Math.max(this.left.length, this.middle.length, this.right.length, this.size);
+        for (let i = maxHeight - 1; i >= 0; i--) {
+            const leftDisk = this.left[i] !== undefined ? this.left[i] : '|';
+            const middleDisk = this.middle[i] !== undefined ? this.middle[i] : '|';
+            const rightDisk = this.right[i] !== undefined ? this.right[i] : '|';
+            console.log(` ${leftDisk} \t ${middleDisk} \t ${rightDisk} `);
+        }
+        console.log('---\t---\t---');
+        console.log(' L \t M \t R ');
+        switch (this.fromPeg) {
+            case 'left':
+                console.log(' ^ ');
+                break;
+            case 'middle':
+                console.log(' \t ^ ');
+                break;
+            case 'right':
+                console.log(' \t \t ^ ');
+                break;
+            default:
+                break;
+        }
+
+        if (table.isGameOver()) {
+            console.log("Game Over! All disks moved to the right peg.");
+            return;
+        }
+
+        if (table.nextSelection === 'from') {
+            console.log('Select FROM peg using left, down or right arrow:');
+        } else {
+            console.log('Select TO peg using left, down or right arrow:');
+        }
+    }
+
+    isPegEmpty(peg) {
+        return this[peg].length === 0;
+    }
+
+    selectFromPeg(peg) {
+        if (pegs.includes(peg) && !this.isPegEmpty(peg)) {
+            this.fromPeg = peg;
+        }
+    }
+
+    selectToPeg(peg) {
+        if (pegs.includes(peg) && peg !== this.fromPeg && (this.isPegEmpty(peg) || this[this.fromPeg][this[this.fromPeg].length - 1] < this[peg][this[peg].length - 1])) {
+            this.toPeg = peg;
+            this.move();
+
+        } else {
+            this.fromPeg = null;
+        }
+    }
+
+    get selectedPeg() {
+        return this.fromPeg;
+    }
+
+    get toPeg() {
+        return this.toPeg;
+    }
+
+    get nextSelection() {
+        return this.fromPeg ? 'to' : 'from';
+    }
+
+};
+
+const table = new Table(3);
+table.display();
+
+
+
+process.stdin.on('keypress', (str, key) => {
+    // exit on Ctrl+C as well
+    if (key && key.ctrl && key.name === 'c') {
+        console.log("Exiting the application.");
+        process.exit(0);
+    }
+
+    switch (key.sequence) {
+        case 'q':
+            console.log("Exiting the application.");
+            process.exit(0);
+        case '\u001b[D': // left arrow (CSI)
+        case '\u001bOD': // left arrow (SS3)
+            if (table.nextSelection === 'from') {
+                table.selectFromPeg('left');
+            } else {
+                table.selectToPeg('left');
+            }
+            break;
+        case '\u001b[B': // down arrow (CSI)
+        case '\u001bOB': // down arrow (SS3)
+            if (table.nextSelection === 'from') {
+                table.selectFromPeg('middle');
+            } else {
+                table.selectToPeg('middle');
+            }
+            break;
+        case '\u001b[C': // right arrow (CSI)
+        case '\u001bOC': // right arrow (SS3)
+            if (table.nextSelection === 'from') {
+                table.selectFromPeg('right');
+            } else {
+                table.selectToPeg('right');
+            }
+            break;
+        default:
+            break;
+    }
+
+    table.display();
+    if (table.isGameOver()) {    
+        process.exit(0);
+    }
+});
