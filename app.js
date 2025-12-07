@@ -18,6 +18,8 @@ class Table {
     middle;
     right;
     size;   // number of disks
+    totalMoves;
+    validMoves;
 
     constructor(size) {
         this.size = size;
@@ -29,6 +31,8 @@ class Table {
         this.left = Array.from({ length: this.size }, (_, i) => this.size - i);
         this.middle = [];
         this.right = [];
+        this.totalMoves = 0;
+        this.validMoves = 0;
     }
 
     move() {
@@ -61,7 +65,7 @@ class Table {
                 console.log(' \t ^ ');
                 break;
             case 'right':
-                console.log(' \t \t ^ ');
+            console.log(' \t \t ^ ');
                 break;
             default:
                 break;
@@ -69,6 +73,10 @@ class Table {
 
         if (table.isGameOver()) {
             console.log("Game Over! All disks moved to the right peg.");
+            const fraction = `${this.validMoves}/${this.totalMoves || 0}`;
+            console.log(`Valid moves: ${this.validMoves}`);
+            console.log(`Total moves: ${this.totalMoves}`);
+            console.log(`Ratio (valid/total): ${fraction}`);
             return;
         }
 
@@ -90,9 +98,15 @@ class Table {
     }
 
     selectToPeg(peg) {
+        if (!this.fromPeg) {
+            return;
+        }
+
+        this.totalMoves += 1;
         if (pegs.includes(peg) && peg !== this.fromPeg && (this.isPegEmpty(peg) || this[this.fromPeg][this[this.fromPeg].length - 1] < this[peg][this[peg].length - 1])) {
             this.toPeg = peg;
             this.move();
+            this.validMoves += 1;
 
         } else {
             this.fromPeg = null;
